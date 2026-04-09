@@ -5,7 +5,8 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const app = express();
-app.use(cors({ origin: 'http://localhost:5173' }));
+
+app.use(cors()); // allow all origins
 app.use(express.json());
 
 app.post('/api/chat', async (req, res) => {
@@ -21,11 +22,11 @@ app.post('/api/chat', async (req, res) => {
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
-        'HTTP-Referer': 'http://localhost:5173',
+        'HTTP-Referer': 'https://your-netlify-site.netlify.app',
         'X-Title': 'Angeles Animal Care Hospital',
       },
       body: JSON.stringify({
-        model: 'openrouter/free',
+        model: 'meta-llama/llama-3-8b-instruct:free',
         messages: [
           {
             role: 'system',
@@ -42,7 +43,9 @@ Be concise, clear, and always recommend consulting a vet for serious concerns.`
 
     if (!response.ok) {
       console.error('API error response:', JSON.stringify(data, null, 2));
-      return res.status(response.status).json({ error: data?.error?.message || JSON.stringify(data?.error) || 'API error' });
+      return res.status(response.status).json({
+        error: data?.error?.message || JSON.stringify(data?.error) || 'API error'
+      });
     }
 
     const text = data.choices?.[0]?.message?.content || 'Sorry, I could not get a response.';
@@ -54,6 +57,8 @@ Be concise, clear, and always recommend consulting a vet for serious concerns.`
   }
 });
 
-app.listen(5000, () => {
-  console.log('✅ Server running on http://localhost:5000');
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`✅ Server running on port ${PORT}`);
 });
